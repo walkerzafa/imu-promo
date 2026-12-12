@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>惯性测量单元 · How an IMU Works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=block" rel="stylesheet">
+<style>
+  :root { --bg: #000; --fg: #e9eef5; --gold: #5ad0e6; --dim: rgba(180,196,214,.6); }
+  :root:not([data-theme="light"]) { --bg: #000; }
+  :root[data-theme="dark"] { --bg: #000; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); overflow: hidden; }
+  body { font-family: "Noto Sans SC", "Inter", sans-serif; }
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { width: 100vw; height: 56.25vw; max-height: 100vh; max-width: 177.78vh; background: #000; display: block; }
+  #start { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+    background: radial-gradient(ellipse at center, #070c16 0%, #000 70%); cursor: pointer; z-index: 5; text-align: center; padding: 16px; }
+  #start h1 { font-weight: 900; font-size: clamp(40px, 9vw, 120px); margin: 0; letter-spacing: .12em;
+    background: linear-gradient(120deg, #0f4e5a, #5ad0e6 45%, #eafcff 50%, #5ad0e6 55%, #0f4e5a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #start p { margin: 0; font-family: "Inter", sans-serif; letter-spacing: .3em; color: #8fa2bd; font-size: clamp(12px, 2vw, 20px); }
+  #start button { margin-top: 18px; font: 700 18px "Noto Sans SC", sans-serif; color: #04161a; background: var(--gold); border: 0; border-radius: 999px;
+    padding: 14px 34px; cursor: pointer; letter-spacing: .15em; }
+  #start small { color: var(--dim); font-size: 13px; letter-spacing: .1em; }
+  #start #hint { color: rgba(150,170,200,.7); font-size: 13px; letter-spacing: .06em; margin-top: 10px; }
+  #ui { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 16px 16px; display: flex; gap: 14px; align-items: center;
+    background: linear-gradient(transparent, rgba(0,0,0,.75)); transition: opacity .4s; z-index: 4; font: 13px "Inter", sans-serif; color: #ddd; }
+  #ui.hide { opacity: 0; }
+  #ui button { background: none; border: 0; color: #fff; font-size: 18px; cursor: pointer; width: 32px; }
+  #bar { flex: 1; height: 5px; background: rgba(255,255,255,.2); border-radius: 3px; cursor: pointer; position: relative; }
+  #fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--gold); border-radius: 3px; width: 0; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1920" height="1080"></canvas></div>
+<div id="start">
+  <h1>惯性测量单元</h1>
+  <p>INERTIAL MEASUREMENT UNIT</p>
+  <button id="go">▶ 开始讲解</button>
+  <small id="load">载入字体中…</small>
+<div id="hint">含中文旁白 · 建议佩戴耳机</div>
+</div>
+<div id="ui" class="hide"><button id="pp">❚❚</button><span id="tm">0:00</span><div id="bar"><div id="fill"></div></div><span id="dur">0:00</span><button id="fs">⛶</button></div>
+<audio id="au" preload="auto"></audio>
+<script>
+'use strict';
+const W = 1920, H = 1080, BPM = 72, BEAT = 60 / BPM, BAR = BEAT * 4;
+let NBARS = 1, TOTAL = BAR;          // set from the timeline in registry.js
+const EXPORT = /[?&]export=1/.test(location.search);
+// The canvas keeps its alpha channel on purpose. Creating it with { alpha: false } makes
+// every readback and every JPEG encode about a sixth cheaper, but Chrome then switches the
+// text to LCD subpixel antialiasing: coloured fringes on every glyph, which 4:2:0 chroma
+// subsampling and H.264 turn into mush. Grayscale antialiasing is the right choice for a
+// film, so the extra compositing pass stays.
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const PI = Math.PI, TAU = PI * 2;
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const lerp = (a, b, t) => a + (b - a) * t;
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const eout = t => 1 - Math.pow(1 - t, 3);
+const eexpo = t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+const win = (t, a, b, fi = .5, fo = .5) => sstep(a, a + fi, t) * (1 - sstep(b - fo, b, t));
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const hash1 = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const F_ZH = '"Noto Sans SC", "Microsoft YaHei", sans-serif';
+const F_EN = '"Inter", "Noto Sans SC", sans-serif';
+const F_MONO = '"JetBrains Mono", "Consolas", monospace';
+const F_MATH = '"Inter", "STIX Two Math", "Cambria Math", sans-serif';
+
+// Everything that is drawn as text can be logged, for checking a frame without eyes:
+// window.__LOG_TEXT = true makes every text() call append what it drew and where, with
+// its alpha, to window.__TEXTS. A scene is checked by reading that list against the layout.
+let LOG_TEXT = false;
+const TEXTS = [];
+window.__TEXTS = TEXTS;                                   // for whatshot.mjs, which reads the list back
+Object.defineProperty(window, '__LOG_TEXT', {             // a top-level `let` is not a window property, so this
+  get: () => LOG_TEXT, set: v => { LOG_TEXT = !!v; }       // is the switch whatshot.mjs can reach
+});
+function text(s, x, y, o = {}) {
+  ctx.save();
+  ctx.font = `${o.style || ''} ${o.weight || 400} ${o.size || 40}px ${o.font || F_ZH}`;
+  ctx.textAlign = o.align || 'center'; ctx.textBaseline = o.base || 'middle';
+  if (o.ls) { ctx.letterSpacing = o.ls + 'px'; if ((o.align || 'center') === 'center') x += o.ls / 2; }
+  const a = o.alpha ?? 1;
+  if (LOG_TEXT && a > .02) {
+    const w = ctx.measureText(s).width, al = o.align || 'center';
+    const x0 = al === 'left' ? x : al === 'right' ? x - w : x - w / 2, h = o.size || 40;
+    TEXTS.push({ s, x: Math.round(x0), y: Math.round(y - h / 2), w: Math.round(w), h: Math.round(h), alpha: +a.toFixed(2), color: o.color || '#fff', size: h });
+  }
+  ctx.globalAlpha = a;
+  if (o.glow) { ctx.shadowColor = o.glow; ctx.shadowBlur = o.blur || 24; }
+  ctx.fillStyle = o.color || '#fff';
+  ctx.fillText(s, x, y);
+  ctx.restore();
+}
+function goldGrad(x0, y0, x1, y1, s) {
+  const g = ctx.createLinearGradient(x0, y0, x1, y1);
+  g.addColorStop(0, '#0e3a46'); g.addColorStop(.35, '#4fc3da');
+  if (s > .05 && s < .95) { g.addColorStop(s - .05, '#a5ecf6'); g.addColorStop(s, '#f2fdff'); g.addColorStop(s + .05, '#a5ecf6'); }
+  g.addColorStop(.7, '#3ea6c0'); g.addColorStop(1, '#0b2e38');
+  return g;
+}
+function glowDot(x, y, r, col, a = 1) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(.18, col.replace('A', a * .9)); g.addColorStop(1, col.replace('A', 0));
+  ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+}
+function hexA(hex) { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},A)`; }
+
+// ======================================================================== WebGL: backdrops + film post-processing
+const glc = document.createElement('canvas'); glc.width = W; glc.height = H;
+const gl = glc.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false, alpha: false, premultipliedAlpha: false });
+gl.getExtension('EXT_color_buffer_float'); gl.getExtension('OES_texture_float_linear');
+const VS = `#version 300 es
+in vec2 p; out vec2 vUv; void main() { vUv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
+const HEAD = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 o;
+uniform vec2 uRes;
+#define PI 3.14159265359
+float hash(vec2 p){ uvec2 q=uvec2(ivec2(floor(p))+ivec2(4096))*uvec2(1597334673u,3812015801u); uint n=(q.x^q.y)*1597334673u; n^=n>>16; n*=2246822519u; n^=n>>13; return float(n)*(1./4294967295.); }
+`;
+const FS_BG = HEAD + `
+uniform float uTime; uniform int uMode; uniform vec3 uTint; uniform float uAmp;
+uniform int uKA; uniform int uKB; uniform float uKMix; uniform float uKZoom; uniform float uKRot;
+uniform float uP; uniform float uQ; uniform vec2 uA; uniform float uHRot; uniform float uHRad; uniform float uHue;
+uniform sampler2D uTex; uniform float uReveal;
+float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
+float fbm(vec2 p){ float s=0., a=.5; for(int i=0;i<6;i++){ s+=a*noise(p); p=p*2.03+vec2(1.7,9.2); a*=.5; } return s; }
+vec3 hsv(float h,float s,float v){ vec3 k=clamp(abs(mod(h*6.+vec3(0,4,2),6.)-3.)-1.,0.,1.); return v*mix(vec3(1),k,s); }
+vec3 nebula(vec2 uv){
+  float t=uTime*.02; vec2 p=uv*1.25;
+  vec2 q=vec2(fbm(p+t), fbm(p+vec2(5.2,1.3)-t));
+  float n=fbm(p+2.2*q+vec2(t*2.,0.));
+  vec3 c=vec3(.008,.01,.025);
+  c+=uTint*smoothstep(.35,1.05,n)*1.3;
+  c+=uTint.zxy*.45*pow(clamp(q.y-.2,0.,1.),3.);
+  float h=hash(floor(gl_FragCoord.xy/2.));
+  c+=vec3(.9,.95,1.)*step(.9975,h)*(.55+.45*sin(uTime*2.+h*500.));
+  return c;
+}
+// ---- Islamic star patterns: Hankin rays from the edge midpoint of a square or hexagonal cell, folded by p4m / p6m
+vec2 kfold(vec2 p, int m){
+  vec2 g; float n;
+  if(m%2==0){ g=fract(p)-.5; n=4.; }
+  else { vec2 s=vec2(1.,1.7320508); vec2 a=mod(p,s)-s*.5; vec2 b=mod(p-s*.5,s)-s*.5; g=dot(a,a)<dot(b,b)?a:b; n=6.; }
+  float ang=atan(g.y,g.x), r=length(g), sec=2.*PI/n;
+  ang=mod(ang,sec); if(ang>sec*.5) ang=sec-ang;
+  return r*vec2(cos(ang),sin(ang));
+}
+float lineSD(vec2 q, vec2 m, float th){ return dot(q-m, vec2(-cos(th),-sin(th))); }
+vec3 pal(float i){
+  i=mod(i,6.);
+  return i<1.?vec3(.05,.12,.30):i<2.?vec3(.04,.24,.27):i<3.?vec3(.40,.24,.09):i<4.?vec3(.30,.26,.20):i<5.?vec3(.34,.09,.08):vec3(.05,.05,.08);
+}
+vec3 girih(vec2 q, int m, float t){
+  float th1, th2, rr;
+  if(m==0){ th1=radians(67.5+5.*sin(t*.35)); th2=radians(112.5); rr=.17; }
+  else if(m==1){ th1=radians(70.+6.*sin(t*.3)); th2=radians(125.); rr=.2; }
+  else if(m==2){ th1=radians(52.+7.*sin(t*.4)); th2=radians(97.5); rr=.13; }
+  else { th1=radians(80.+5.*sin(t*.33)); th2=radians(140.); rr=.25; }
+  vec2 M=vec2(.5,0.);
+  float s1=lineSD(q,M,th1), s2=lineSD(q,vec2(0.),th2), s3=length(q)-rr;
+  float band=min(min(abs(s1),abs(s2)),abs(s3));
+  float id=step(0.,s1)+2.*step(0.,s2)+3.*step(0.,s3);
+  vec3 tile=pal(id+float(m))*(.72+.28*smoothstep(0.,.22,band));
+  float w=.03, aa=.0045;
+  float inB=smoothstep(w,w-aa,band);
+  float outl=smoothstep(w+.013,w+.013-aa,band)-inB;
+  vec3 gold=vec3(.96,.76,.38)*(.82+.3*sin(t*1.4+(q.x-q.y)*9.));
+  vec3 col=mix(tile,vec3(.025,.02,.015),clamp(outl,0.,1.));
+  return mix(col,gold,inB);
+}
+vec3 kaleido(vec2 uv){
+  vec2 p=uv*uKZoom; float c=cos(uKRot), s=sin(uKRot); p=mat2(c,-s,s,c)*p;
+  vec3 col=mix(girih(kfold(p,uKA),uKA,uTime), girih(kfold(p,uKB),uKB,uTime), uKMix);
+  return col*(.92+.12*sin(length(uv)*2.5-uTime*.8));
+}
+// ---- hyperbolic {p,q} tilings in the Poincare disk
+vec2 cmul(vec2 a, vec2 b){ return vec2(a.x*b.x-a.y*b.y, a.x*b.y+a.y*b.x); }
+vec2 cdiv(vec2 a, vec2 b){ return vec2(a.x*b.x+a.y*b.y, a.y*b.x-a.x*b.y)/dot(b,b); }
+vec3 hyper(vec2 uv){
+  vec2 z=uv/uHRad; float r2=dot(z,z);
+  if(r2>=1.){ float rim=exp(-(sqrt(r2)-1.)*30.); return vec3(.45,.6,1.)*rim*.7+nebula(uv)*.5; }
+  z=cdiv(z+uA, vec2(1.,0.)+cmul(vec2(uA.x,-uA.y),z));
+  float c0=cos(uHRot), s0=sin(uHRot); z=mat2(c0,-s0,s0,c0)*z;
+  float sp=sin(PI/uP), cp=cos(PI/uP), cq=cos(PI/uQ);
+  float rr=sp/sqrt(cq*cq-sp*sp), cc=sqrt(1.+rr*rr);
+  vec2 n=vec2(-sp,cp);
+  float flips=0., inv=0.;
+  for(int i=0;i<90;i++){
+    bool ch=false;
+    if(z.y<0.){ z.y=-z.y; flips+=1.; ch=true; }
+    float d=dot(z,n); if(d>0.){ z-=2.*d*n; flips+=1.; ch=true; }
+    vec2 w=z-vec2(cc,0.); float l2=dot(w,w);
+    if(l2<rr*rr){ z=vec2(cc,0.)+w*(rr*rr/l2); flips+=1.; inv+=1.; ch=true; }
+    if(!ch) break;
+  }
+  float px=(2./uRes.y/uHRad)*(1.-dot(z,z))/max(1.-r2,1e-5);
+  float dE=abs(length(z-vec2(cc,0.))-rr);
+  float dM=min(z.y, abs(dot(z,n)));
+  float lineE=1.-smoothstep(.006, .006+px*1.5, dE);
+  float lineM=1.-smoothstep(.0015, .0015+px*1.5, dM);
+  float par=mod(flips,2.);
+  vec3 base=hsv(uHue+inv*.045, .7, .42+.22*par);
+  float shade=1.-.65*smoothstep(0.,1.,length(z)/(cc-rr));
+  vec3 col=base*(.35+.65*shade);
+  col=mix(col, vec3(1.,.9,.65), lineE*.95);
+  col+=vec3(.55,.75,1.)*lineM*.22;
+  col=mix(col, vec3(.35,.45,.8), smoothstep(.93,1.,sqrt(r2))*.7);
+  return col;
+}
+// ---- carved stone: the text mask in uTex is cut into a bump-mapped rock surface up to uReveal
+float sH(vec2 p){ return fbm(p*2.2)*.6+fbm(p*7.+4.)*.22-pow(1.-abs(noise(p*5.3)*2.-1.),28.)*.05; }
+float mk(vec2 uv){ return texture(uTex,uv).r*smoothstep(uReveal+.003,uReveal-.003,uv.x); }
+vec3 stone(vec2 uv, vec2 p){
+  float px=2./uRes.y;
+  float h=sH(p)-.34*mk(uv);
+  float hx=sH(p+vec2(px*1.5,0.))-.34*mk(uv+vec2(1.5/uRes.x,0.));
+  float hy=sH(p+vec2(0.,px*1.5))-.34*mk(uv+vec2(0.,1.5/uRes.y));
+  vec3 n=normalize(vec3((h-hx)*42.,(h-hy)*42.,1.));
+  vec3 L=normalize(vec3(-.55,.62,.56));
+  float dif=max(dot(n,L),0.);
+  float spec=pow(max(dot(reflect(-L,n),vec3(0.,0.,1.)),0.),26.)*.22;
+  float m=mk(uv);
+  vec3 alb=mix(vec3(.34,.33,.315),vec3(.50,.485,.45),fbm(p*5.+9.));
+  alb*=1.-.42*m;
+  vec3 col=alb*(.2+1.05*dif)*vec3(1.05,1.,.93)+spec;
+  col+=vec3(1.,.55,.2)*exp(-abs(uv.x-uReveal)*140.)*m*.8;
+  return col;
+}
+void main(){
+  vec2 uv=(gl_FragCoord.xy-.5*uRes)/(.5*uRes.y);
+  vec3 c = uMode==0 ? nebula(uv) : uMode==1 ? kaleido(uv) : uMode==2 ? hyper(uv) : stone(gl_FragCoord.xy/uRes, uv);
+  o=vec4(c*uAmp,1.);
+}`;
+const FS_ACC = HEAD + `uniform sampler2D uT; uniform float uW; void main(){ o = vec4(texture(uT, vUv).rgb * uW, 1.); }`;
+const FS_DOWN = HEAD + `uniform sampler2D uT; uniform vec2 uTexel; uniform float uThresh;
+vec3 pre(vec3 c){ if(uThresh<=0.) return c; float l=max(c.r,max(c.g,c.b)); float k=clamp(l-uThresh+.12,0.,.24); k=k*k/.48; return c*max(k,l-uThresh)/max(l,1e-4); }
+void main(){ vec2 h=uTexel*.5;
+  vec3 s=pre(texture(uT,vUv).rgb)*4.+pre(texture(uT,vUv-h).rgb)+pre(texture(uT,vUv+h).rgb)+pre(texture(uT,vUv+vec2(h.x,-h.y)).rgb)+pre(texture(uT,vUv-vec2(h.x,-h.y)).rgb);
+  o=vec4(s/8.,1.); }`;
+const FS_UP = HEAD + `uniform sampler2D uT; uniform vec2 uTexel;
+void main(){ vec2 h=uTexel*.5; vec3 s=vec3(0.);
+  s+=texture(uT,vUv+vec2(-h.x*2.,0.)).rgb; s+=texture(uT,vUv+vec2(-h.x,h.y)).rgb*2.; s+=texture(uT,vUv+vec2(0.,h.y*2.)).rgb; s+=texture(uT,vUv+vec2(h.x,h.y)).rgb*2.;
+  s+=texture(uT,vUv+vec2(h.x*2.,0.)).rgb; s+=texture(uT,vUv+vec2(h.x,-h.y)).rgb*2.; s+=texture(uT,vUv+vec2(0.,-h.y*2.)).rgb; s+=texture(uT,vUv+vec2(-h.x,-h.y)).rgb*2.;
+  o=vec4(s/12.,1.); }`;
+const FS_FINAL = HEAD + `uniform sampler2D uScene; uniform sampler2D uBloom; uniform float uBloomAmt; uniform float uCA; uniform float uVig; uniform float uGrain;
+uniform float uSeed; uniform float uSat; uniform float uSplit; uniform vec3 uTintS; uniform vec3 uTintH;
+void main(){
+  vec2 d=vUv-.5;
+  vec3 c=vec3(texture(uScene,vUv-d*uCA).r, texture(uScene,vUv).g, texture(uScene,vUv+d*uCA).b);
+  c+=texture(uBloom,vUv).rgb*uBloomAmt;
+  vec3 k=max(c-.8,0.); c=min(c,.8)+k/(1.+k*5.);
+  float l=dot(c,vec3(.2126,.7152,.0722));
+  c=mix(c, c*mix(uTintS,uTintH,smoothstep(.04,.62,l)), uSplit);
+  c=mix(vec3(l),c,uSat);
+  c*=1.-uVig*smoothstep(.3,1.05,length(d*vec2(1.,.62))*1.5);
+  c+=(hash(gl_FragCoord.xy+vec2(uSeed*37.,uSeed*17.))-.5)*uGrain*(.55+.45*(1.-l));
+  o=vec4(c,1.);
+}`;
+function compile(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; }
+function program(fs, names) {
+  const pr = gl.createProgram(); gl.attachShader(pr, compile(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, compile(gl.FRAGMENT_SHADER, fs));
+  gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(pr));
+  const u = {}; for (const n of ['uRes', ...names]) u[n] = gl.getUniformLocation(pr, n); return { pr, u };
+}
+const P_BG = program(FS_BG, ['uTime', 'uMode', 'uTint', 'uAmp', 'uKA', 'uKB', 'uKMix', 'uKZoom', 'uKRot', 'uP', 'uQ', 'uA', 'uHRot', 'uHRad', 'uHue', 'uTex', 'uReveal']);
+const P_ACC = program(FS_ACC, ['uT', 'uW']);
+const P_DOWN = program(FS_DOWN, ['uT', 'uTexel', 'uThresh']);
+const P_UP = program(FS_UP, ['uT', 'uTexel']);
+const P_FIN = program(FS_FINAL, ['uScene', 'uBloom', 'uBloomAmt', 'uCA', 'uVig', 'uGrain', 'uSeed', 'uSat', 'uSplit', 'uTintS', 'uTintH']);
+const VAO = gl.createVertexArray(); gl.bindVertexArray(VAO);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+function makeTex(w, h, float) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, float ? gl.RGBA16F : gl.RGBA8, w, h, 0, gl.RGBA, float ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  return t;
+}
+function makeFbo(w, h) { const t = makeTex(w, h, true), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f, w, h }; }
+const SCENE_TEX = makeTex(W, H, false), MASK_TEX = makeTex(W, H, false);
+const ACC = makeFbo(W, H), MIPS = [1, 2, 3, 4, 5].map(k => makeFbo(Math.ceil(W / 2 ** k), Math.ceil(H / 2 ** k)));
+function tri(target, w, h) { gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.viewport(0, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+function bindTex(unit, t) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); }
+function glDraw(mode, u = {}, alpha = 1) {
+  const P = P_BG; gl.useProgram(P.pr); gl.disable(gl.BLEND);
+  gl.uniform2f(P.u.uRes, W, H); gl.uniform1f(P.u.uTime, u.time ?? 0); gl.uniform1i(P.u.uMode, mode);
+  const t = u.tint || [.2, .3, .7]; gl.uniform3f(P.u.uTint, t[0], t[1], t[2]); gl.uniform1f(P.u.uAmp, u.amp ?? 1);
+  gl.uniform1i(P.u.uKA, u.ka ?? 0); gl.uniform1i(P.u.uKB, u.kb ?? 0); gl.uniform1f(P.u.uKMix, u.kmix ?? 0);
+  gl.uniform1f(P.u.uKZoom, u.kzoom ?? 2); gl.uniform1f(P.u.uKRot, u.krot ?? 0);
+  gl.uniform1f(P.u.uP, u.p ?? 7); gl.uniform1f(P.u.uQ, u.q ?? 3); const a = u.a || [0, 0]; gl.uniform2f(P.u.uA, a[0], a[1]);
+  gl.uniform1f(P.u.uHRot, u.hrot ?? 0); gl.uniform1f(P.u.uHRad, u.hrad ?? .92); gl.uniform1f(P.u.uHue, u.hue ?? .55);
+  gl.uniform1f(P.u.uReveal, u.reveal ?? 0); bindTex(1, MASK_TEX); gl.uniform1i(P.u.uTex, 1); bindTex(0, null);
+  tri(null, W, H);
+  ctx.save(); ctx.globalAlpha = alpha; ctx.drawImage(glc, 0, 0); ctx.restore();
+}
+function accumulate(k, K) {
+  bindTex(0, SCENE_TEX); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+  gl.useProgram(P_ACC.pr); gl.uniform1i(P_ACC.u.uT, 0); gl.uniform1f(P_ACC.u.uW, 1 / K);
+  if (k === 0) gl.disable(gl.BLEND); else { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); }
+  tri(ACC.f, W, H); gl.disable(gl.BLEND);
+}
+const GRADE = { bloom: .5, ca: .0012, vig: .5, grain: .025, sat: 1.0, split: .22, tintS: [.9, 1.0, 1.06], tintH: [1.02, 1.01, .98] };
+function post(T, g) {
+  let src = ACC;
+  gl.useProgram(P_DOWN.pr); gl.uniform1i(P_DOWN.u.uT, 0);
+  MIPS.forEach((dst, i) => { bindTex(0, src.t); gl.uniform2f(P_DOWN.u.uTexel, 1 / src.w, 1 / src.h); gl.uniform1f(P_DOWN.u.uThresh, i ? 0 : .5); tri(dst.f, dst.w, dst.h); src = dst; });
+  gl.useProgram(P_UP.pr); gl.uniform1i(P_UP.u.uT, 0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  for (let i = MIPS.length - 1; i > 0; i--) { const s = MIPS[i], d = MIPS[i - 1]; bindTex(0, s.t); gl.uniform2f(P_UP.u.uTexel, 1 / s.w, 1 / s.h); tri(d.f, d.w, d.h); }
+  gl.disable(gl.BLEND);
+  const P = P_FIN; gl.useProgram(P.pr); bindTex(0, ACC.t); bindTex(1, MIPS[0].t);
+  gl.uniform1i(P.u.uScene, 0); gl.uniform1i(P.u.uBloom, 1); gl.uniform2f(P.u.uRes, W, H);
+  gl.uniform1f(P.u.uBloomAmt, g.bloom); gl.uniform1f(P.u.uCA, g.ca); gl.uniform1f(P.u.uVig, g.vig); gl.uniform1f(P.u.uGrain, g.grain);
+  gl.uniform1f(P.u.uSeed, Math.floor(T * 30) % 97); gl.uniform1f(P.u.uSat, g.sat); gl.uniform1f(P.u.uSplit, g.split);
+  gl.uniform3fv(P.u.uTintS, g.tintS); gl.uniform3fv(P.u.uTintH, g.tintH);
+  tri(null, W, H); bindTex(1, null); bindTex(0, null);
+}
+
+// ======================================================================== shared assets
+const rnd = mulberry(20260925);
+const STARS = Array.from({ length: 500 }, () => ({ x: rnd() * W, y: rnd() * H, z: .2 + rnd() * .8, p: rnd() * TAU }));
+function starfield(t, a = 1, vx = 8, vy = 0) {
+  ctx.save(); ctx.fillStyle = '#fff';
+  for (const s of STARS) {
+    const x = ((s.x + t * vx * s.z) % W + W) % W, y = ((s.y + t * vy * s.z) % H + H) % H;
+    ctx.globalAlpha = a * s.z * (.55 + .45 * Math.sin(t * 2 + s.p));
+    const r = s.z * 2.2; ctx.fillRect(x, y, r, r);
+  }
+  ctx.restore();
+}
+function bgGrad(c0, c1, cx = W / 2, cy = H / 2) {
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 1200);
+  g.addColorStop(0, c0); g.addColorStop(1, c1); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+function proj(v, yaw, pitch, cx, cy, F, D = 7) {
+  const c1 = Math.cos(yaw), s1 = Math.sin(yaw), c2 = Math.cos(pitch), s2 = Math.sin(pitch);
+  const x = v[0] * c1 + v[2] * s1, z = -v[0] * s1 + v[2] * c1, y = v[1];
+  const y2 = y * c2 - z * s2, z2 = y * s2 + z * c2, d = D - z2;
+  return [cx + F * x / d, cy - F * y2 / d, z2];
+}
+function flare(x, y, a, len = 900) {         // anamorphic lens streak
+  if (a <= 0) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createLinearGradient(x - len, 0, x + len, 0);
+  g.addColorStop(0, 'rgba(120,170,255,0)'); g.addColorStop(.5, `rgba(255,236,200,${.9 * a})`); g.addColorStop(1, 'rgba(120,170,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(x - len, y - 2, len * 2, 4);
+  ctx.globalAlpha = .35 * a; ctx.fillRect(x - len * .6, y - 9, len * 1.2, 18);
+  ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(x, y); ctx.scale(4, 1); glowDot(0, 0, 60, 'rgba(255,220,170,A)', a); ctx.restore();
+}
+function titleLayout(str, cx, size, ls) {
+  ctx.save(); ctx.font = `900 ${size}px ${F_ZH}`; const ws = [...str].map(c => ctx.measureText(c).width); ctx.restore();
+  const total = ws.reduce((a, b) => a + b, 0) + ls * (ws.length - 1); let x = cx - total / 2;
+  return ws.map(w => { const r = { x: x + w / 2, w, total }; x += w + ls; return r; });
+}
+function titleWord(str, cx, cy, size, lt, t0, stagger, ls, a = 1, grow = .6) {
+  const L = titleLayout(str, cx, size, ls), total = L[0].total, sheenX = cx - total / 2 + (((lt * .32) % 1.8) - .3) * total;
+  ctx.save(); ctx.font = `900 ${size}px ${F_ZH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  [...str].forEach((ch, i) => {
+    const { x, w } = L[i], k = clamp((lt - t0 - i * stagger) / 1.0);
+    if (k <= 0) return;
+    const e = eexpo(k), sc = 1 + grow * (1 - e);
+    ctx.save(); ctx.translate(x, cy); ctx.scale(sc, sc); ctx.globalAlpha = clamp(k * 2.5) * a;
+    ctx.shadowColor = 'rgba(90,208,230,.5)'; ctx.shadowBlur = 50;
+    ctx.fillStyle = goldGrad(-w / 2, -size / 2, w / 2, size / 2, (sheenX - (x - w / 2)) / w); ctx.fillText(ch, 0, 0);
+    ctx.restore();
+  });
+  ctx.restore();
+}
+function glitchText(s, x, y, size, a, font = F_EN, seed = 0) {
+  if (a <= 0) return;
+  const j = (hash1(seed * 7.1) - .5) * 14;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  text(s, x - 5 + j, y, { font, size, color: 'rgba(255,60,80,1)', alpha: a * .55 });
+  text(s, x + 5 - j, y, { font, size, color: 'rgba(60,220,255,1)', alpha: a * .55 });
+  ctx.restore();
+  text(s, x, y, { font, size, color: '#fff', alpha: a, glow: 'rgba(255,255,255,.6)', blur: 20 });
+}
+
+// ---- film sources are inserted here ----
+</script>
+</body>
+</html>

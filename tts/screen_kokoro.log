@@ -1,0 +1,2 @@
+﻿[kokoro] model model.det.onnx sr=24000 speakers=100
+    1/100 sid=  3 kokoro-zf_001    cer=0.062 ovrl=3.756 f0= 272.3Hz cps=4.08 rtf=1.12 asr=搜索找路优化成型滚动时域应对意外

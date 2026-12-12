@@ -1,0 +1,1632 @@
+{
+ "total": 650.0,
+ "mode": "measured",
+ "scenes": [
+  {
+   "id": "open",
+   "chapter": null,
+   "chapter_zh": null,
+   "chapter_en": null,
+   "title_zh": null,
+   "title_en": null,
+   "start": 0.0,
+   "len": 30.0,
+   "bars": 9,
+   "lines": [
+    {
+     "t": 0.6,
+     "dur": 6.271,
+     "zh": "无人机悬停在空中，没有卫星定位，也看不见地面。",
+     "en": "A drone hovers, with no GPS and no sight of the ground."
+    },
+    {
+     "t": 8.101,
+     "dur": 6.137,
+     "zh": "它靠的是一颗指甲盖大小的芯片，惯性测量单元。",
+     "en": "What it has is a chip the size of a fingernail: the inertial measurement unit."
+    },
+    {
+     "t": 15.467,
+     "dur": 6.439,
+     "zh": "屏幕上的每一条曲线，都是仿真出来的真实测量值。",
+     "en": "Every curve on screen is a simulated measurement, not a drawing."
+    },
+    {
+     "t": 23.136,
+     "dur": 6.164,
+     "zh": "这一集，讲清楚它怎么测、怎么会错、又怎么被用起来。",
+     "en": "This episode is about how it measures, how it goes wrong, and how it is made useful."
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "chapter": null,
+   "chapter_zh": null,
+   "chapter_en": null,
+   "title_zh": "惯性测量单元",
+   "title_en": "INERTIAL MEASUREMENT UNIT",
+   "start": 30.0,
+   "len": 10.0,
+   "bars": 3,
+   "lines": [
+    {
+     "t": 30.6,
+     "dur": 2.355,
+     "zh": "惯性测量单元。",
+     "en": "The inertial measurement unit."
+    },
+    {
+     "t": 33.659,
+     "dur": 5.641,
+     "zh": "从科里奥利力，到飞控和视觉惯性里程计。",
+     "en": "From the Coriolis force to flight controllers and visual-inertial odometry."
+    }
+   ]
+  },
+  {
+   "id": "coriolis",
+   "chapter": "Ⅰ",
+   "chapter_zh": "原理",
+   "chapter_en": "THE PRINCIPLE",
+   "title_zh": "转动的测量",
+   "title_en": "MEASURING ROTATION",
+   "start": 40.0,
+   "len": 53.333,
+   "bars": 16,
+   "lines": [
+    {
+     "t": 40.6,
+     "dur": 5.715,
+     "zh": "先说陀螺仪。它不测角度，测的是角速度。",
+     "en": "Start with the gyroscope. It does not measure angle; it measures angular rate."
+    },
+    {
+     "t": 47.181,
+     "dur": 4.913,
+     "zh": "想象一个质量块，被驱动着来回振动。",
+     "en": "Picture a proof mass, driven back and forth."
+    },
+    {
+     "t": 52.959,
+     "dur": 2.931,
+     "zh": "它自己感觉不到转动。",
+     "en": "On its own, it feels no rotation."
+    },
+    {
+     "t": 56.756,
+     "dur": 8.154,
+     "zh": "但当芯片绕垂直于振动方向的轴旋转，质量块的轨迹就被带动着偏转。",
+     "en": "But when the chip turns about an axis perpendicular to that motion, the mass is drawn off its line."
+    },
+    {
+     "t": 65.775,
+     "dur": 6.723,
+     "zh": "这就是科里奥利力，大小等于两倍角速度乘以振动速度。",
+     "en": "That is the Coriolis force: twice the angular rate, times the velocity of the mass."
+    },
+    {
+     "t": 73.364,
+     "dur": 5.929,
+     "zh": "振动速度是已知的，所以偏转量就正比于角速度。",
+     "en": "The velocity is known, so the deflection is proportional to the angular rate."
+    },
+    {
+     "t": 80.159,
+     "dur": 4.3,
+     "zh": "偏转多少，由电容极板间的距离读出来。",
+     "en": "How far it deflects is read from the gap between capacitor plates."
+    },
+    {
+     "t": 85.324,
+     "dur": 7.309,
+     "zh": "所以陀螺仪是一个不会磨损的转动传感器，每秒能输出几百次。",
+     "en": "So the gyroscope is a rotation sensor with nothing to wear out, reading out hundreds of times a second."
+    }
+   ]
+  },
+  {
+   "id": "accel",
+   "chapter": "Ⅰ",
+   "chapter_zh": "原理",
+   "chapter_en": "THE PRINCIPLE",
+   "title_zh": "比力的测量",
+   "title_en": "MEASURING SPECIFIC FORCE",
+   "start": 93.333,
+   "len": 46.667,
+   "bars": 14,
+   "lines": [
+    {
+     "t": 93.933,
+     "dur": 6.009,
+     "zh": "加速度计用的是同一套弹簧和质量块，但没有驱动。",
+     "en": "The accelerometer is the same spring and mass, with no drive."
+    },
+    {
+     "t": 100.624,
+     "dur": 6.161,
+     "zh": "有加速度，质量块就相对于框架移动，电容随之变化。",
+     "en": "Accelerate it, and the mass shifts against its frame; the capacitance changes."
+    },
+    {
+     "t": 107.467,
+     "dur": 4.256,
+     "zh": "但它测的不是加速度，是比力。",
+     "en": "But it does not measure acceleration. It measures specific force."
+    },
+    {
+     "t": 112.405,
+     "dur": 6.488,
+     "zh": "静止放在桌上，它读数是正的一个g，方向向上。",
+     "en": "Resting on a table, it reads plus one g, pointing up."
+    },
+    {
+     "t": 119.575,
+     "dur": 5.576,
+     "zh": "因为桌面在推它，是这份支撑力被测到了。",
+     "en": "The table is pushing up on it, and that is what it senses."
+    },
+    {
+     "t": 125.833,
+     "dur": 3.688,
+     "zh": "自由落体时，它反而读零。",
+     "en": "In free fall, it reads zero."
+    },
+    {
+     "t": 130.203,
+     "dur": 4.807,
+     "zh": "所以加速度计分不清重力和真正的加速度。",
+     "en": "So an accelerometer cannot tell gravity from real acceleration."
+    },
+    {
+     "t": 135.692,
+     "dur": 3.608,
+     "zh": "这个区别，后面会一直困扰我们。",
+     "en": "That ambiguity stays with us for the rest of the film."
+    }
+   ]
+  },
+  {
+   "id": "errors",
+   "chapter": "Ⅰ",
+   "chapter_zh": "原理",
+   "chapter_en": "THE PRINCIPLE",
+   "title_zh": "误差从哪来",
+   "title_en": "WHERE THE ERRORS COME FROM",
+   "start": 140.0,
+   "len": 33.333,
+   "bars": 10,
+   "lines": [
+    {
+     "t": 140.6,
+     "dur": 3.282,
+     "zh": "真实的器件没有这么干净。",
+     "en": "A real part is not that clean."
+    },
+    {
+     "t": 145.198,
+     "dur": 6.003,
+     "zh": "静止不动，陀螺仪也读出一个非零的角速度，这是零偏。",
+     "en": "Standing still, the gyro still reads a rate: that is the bias."
+    },
+    {
+     "t": 152.516,
+     "dur": 3.883,
+     "zh": "芯片发热，零偏跟着温度慢慢变。",
+     "en": "As the die warms up, the bias wanders with it."
+    },
+    {
+     "t": 157.715,
+     "dur": 7.185,
+     "zh": "读数上还叠着白噪声，以及刻度因子和轴间失准带来的误差。",
+     "en": "White noise sits on top, along with scale-factor and axis-misalignment errors."
+    },
+    {
+     "t": 166.215,
+     "dur": 6.418,
+     "zh": "消费级和战术级的区别，主要就是这些量小多少。",
+     "en": "The difference between a consumer part and a tactical one is how small these are."
+    }
+   ]
+  },
+  {
+   "id": "drift",
+   "chapter": "Ⅱ",
+   "chapter_zh": "积分",
+   "chapter_en": "INTEGRATION",
+   "title_zh": "积分配姿势",
+   "title_en": "INTEGRATING TO A PO",
+   "start": 173.333,
+   "len": 63.333,
+   "bars": 19,
+   "lines": [
+    {
+     "t": 173.933,
+     "dur": 5.791,
+     "zh": "陀螺仪给的是角速度。想要姿态，就得对它积分。",
+     "en": "The gyro gives a rate. To get an attitude, you integrate it."
+    },
+    {
+     "t": 180.285,
+     "dur": 5.683,
+     "zh": "角速度乘以时间，累加起来，就是转过的角度。",
+     "en": "Rate times time, added up, is the angle turned through."
+    },
+    {
+     "t": 186.529,
+     "dur": 3.217,
+     "zh": "可零偏也会被一起积分。",
+     "en": "But the bias is integrated along with it."
+    },
+    {
+     "t": 190.307,
+     "dur": 6.233,
+     "zh": "姿态误差随时间线性增长，速度是零偏的大小。",
+     "en": "The attitude error grows linearly, at exactly the rate of the bias."
+    },
+    {
+     "t": 197.101,
+     "dur": 4.707,
+     "zh": "姿态一错，加速度计算出来的重力方向就错了。",
+     "en": "And once the attitude is wrong, the gravity it subtracts is wrong."
+    },
+    {
+     "t": 202.368,
+     "dur": 8.003,
+     "zh": "漏出来的重力被当成了水平加速度，积分成速度，再积分成位置。",
+     "en": "The leftover gravity looks like horizontal acceleration, which becomes velocity, then position."
+    },
+    {
+     "t": 210.932,
+     "dur": 4.234,
+     "zh": "所以位置误差随时间的三次方增长。",
+     "en": "So the position error grows with the cube of time."
+    },
+    {
+     "t": 215.727,
+     "dur": 4.774,
+     "zh": "消费级器件，二十秒漂出一百多米。",
+     "en": "A consumer part drifts more than a hundred metres in twenty seconds."
+    },
+    {
+     "t": 221.062,
+     "dur": 7.915,
+     "zh": "换成战术级，零偏小十几倍，结果只是慢一些，一样发散。",
+     "en": "A tactical part, with a bias a dozen times smaller, only drifts more slowly. It diverges just the same."
+    },
+    {
+     "t": 229.538,
+     "dur": 6.429,
+     "zh": "惯性导航从来不能单独使用，它必须被别的东西修正。",
+     "en": "Inertial navigation can never stand alone. Something else has to correct it."
+    }
+   ]
+  },
+  {
+   "id": "fusion",
+   "chapter": "Ⅱ",
+   "chapter_zh": "积分",
+   "chapter_en": "INTEGRATION",
+   "title_zh": "两个传感器互补",
+   "title_en": "TWO SENSORS, COMPLEMENTARY",
+   "start": 236.667,
+   "len": 53.333,
+   "bars": 16,
+   "lines": [
+    {
+     "t": 237.267,
+     "dur": 5.691,
+     "zh": "最简单的修正，就在手边：加速度计能看见重力。",
+     "en": "The simplest correction is already there: the accelerometer can see gravity."
+    },
+    {
+     "t": 243.481,
+     "dur": 5.11,
+     "zh": "它知道哪边是下，但分不清重力和振动。",
+     "en": "It knows which way is down, but it cannot tell gravity from vibration."
+    },
+    {
+     "t": 249.115,
+     "dur": 7.109,
+     "zh": "把传感器拿在手里晃动，加速度计的读数被甩开十几度。",
+     "en": "Shake the sensor by hand, and its reading of the tilt is thrown off by more than ten degrees."
+    },
+    {
+     "t": 256.747,
+     "dur": 4.299,
+     "zh": "陀螺仪不受振动影响，但会漂。",
+     "en": "The gyro is unmoved by the vibration, but it drifts."
+    },
+    {
+     "t": 261.57,
+     "dur": 5.883,
+     "zh": "互补滤波器让陀螺仪管高频，加速度计管低频。",
+     "en": "A complementary filter gives the high frequencies to the gyro and the low ones to the accelerometer."
+    },
+    {
+     "t": 267.976,
+     "dur": 2.948,
+     "zh": "误差被压到半度以内。",
+     "en": "The error drops to under half a degree."
+    },
+    {
+     "t": 271.448,
+     "dur": 7.907,
+     "zh": "马霍尼滤波器用同一个思路，但写成四元数，更适合任意姿态。",
+     "en": "Mahony's filter does the same, written in quaternions, so it works at any attitude."
+    },
+    {
+     "t": 279.878,
+     "dur": 3.532,
+     "zh": "但它只能修正横滚和俯仰。",
+     "en": "But it can only correct roll and pitch."
+    },
+    {
+     "t": 283.934,
+     "dur": 5.366,
+     "zh": "偏航，重力是看不见的，只能靠陀螺仪积分。",
+     "en": "Yaw is invisible to gravity; for that, only the gyro's integral will do."
+    }
+   ]
+  },
+  {
+   "id": "eskf",
+   "chapter": "Ⅲ",
+   "chapter_zh": "估计",
+   "chapter_en": "ESTIMATION",
+   "title_zh": "误差状态卡尔曼滤波",
+   "title_en": "THE ERROR-STATE KALMAN FILTER",
+   "start": 290.0,
+   "len": 63.333,
+   "bars": 19,
+   "lines": [
+    {
+     "t": 290.6,
+     "dur": 9.437,
+     "zh": "互补滤波器只能定姿态。要同时估计位置、速度和零偏，需要卡尔曼滤波。",
+     "en": "The complementary filter only finds an attitude. To estimate position, velocity and bias together takes a Kalman filter."
+    },
+    {
+     "t": 300.852,
+     "dur": 4.823,
+     "zh": "惯性测量单元以两百赫兹推进一个名义状态。",
+     "en": "The IMU propagates a nominal state at two hundred hertz."
+    },
+    {
+     "t": 306.489,
+     "dur": 7.176,
+     "zh": "滤波器估计的不是状态本身，而是它与真值之间小小的误差。",
+     "en": "What the filter estimates is not the state, but the small error between it and the truth."
+    },
+    {
+     "t": 314.48,
+     "dur": 5.884,
+     "zh": "这个误差足够小，所以线性模型对它是成立的。",
+     "en": "That error stays small, so a linear model holds for it."
+    },
+    {
+     "t": 321.179,
+     "dur": 8.085,
+     "zh": "每当有外部观测进来，就用它修正误差，再把误差注回名义状态。",
+     "en": "Whenever an outside measurement arrives, it corrects the error, and the error is injected back into the state."
+    },
+    {
+     "t": 330.078,
+     "dur": 4.3,
+     "zh": "没有观测，纯积分二十秒漂出近六十米。",
+     "en": "With no measurement, the integration alone drifts nearly sixty metres in twenty seconds."
+    },
+    {
+     "t": 335.193,
+     "dur": 5.301,
+     "zh": "每秒两次位置修正，误差压到零点三米。",
+     "en": "Two position fixes a second bring that to a third of a metre."
+    },
+    {
+     "t": 341.309,
+     "dur": 5.726,
+     "zh": "每秒十次，二十厘米；每秒五十次，十厘米。",
+     "en": "Ten a second: twenty centimetres. Fifty: ten."
+    },
+    {
+     "t": 347.849,
+     "dur": 4.784,
+     "zh": "滤波器还会自己估计出从未告诉它的零偏。",
+     "en": "And it finds the gyro bias it was never told."
+    }
+   ]
+  },
+  {
+   "id": "observability",
+   "chapter": "Ⅲ",
+   "chapter_zh": "估计",
+   "chapter_en": "ESTIMATION",
+   "title_zh": "可观性",
+   "title_en": "OBSERVABILITY",
+   "start": 353.333,
+   "len": 40.0,
+   "bars": 12,
+   "lines": [
+    {
+     "t": 353.933,
+     "dur": 3.046,
+     "zh": "但位置观测有一个盲区。",
+     "en": "But a position fix has a blind spot."
+    },
+    {
+     "t": 357.529,
+     "dur": 6.628,
+     "zh": "它看不见偏航。无人机原地转一圈，位置没有变化。",
+     "en": "It cannot see yaw. Turn the drone in place, and its position does not change."
+    },
+    {
+     "t": 364.706,
+     "dur": 5.384,
+     "zh": "只用位置修正，偏航误差几乎不受约束。",
+     "en": "Corrected by position alone, the yaw error is barely held."
+    },
+    {
+     "t": 370.639,
+     "dur": 7.884,
+     "zh": "加上视觉给出的姿态，哪怕只有一度的精度，偏航就被锁住了。",
+     "en": "Add an attitude from the camera, even one good to a degree, and yaw is pinned."
+    },
+    {
+     "t": 379.072,
+     "dur": 6.623,
+     "zh": "位置和姿态一起修正，末端姿态误差降到百分之几度。",
+     "en": "With position and attitude together, the attitude error at the end is a few hundredths of a degree."
+    },
+    {
+     "t": 386.244,
+     "dur": 6.389,
+     "zh": "这就是视觉惯性里程计必须融合两种传感器的根本原因。",
+     "en": "This is the fundamental reason a visual-inertial odometry has to fuse both."
+    }
+   ]
+  },
+  {
+   "id": "preint",
+   "chapter": "Ⅲ",
+   "chapter_zh": "估计",
+   "chapter_en": "ESTIMATION",
+   "title_zh": "预积分",
+   "title_en": "PREINTEGRATION",
+   "start": 393.333,
+   "len": 53.333,
+   "bars": 16,
+   "lines": [
+    {
+     "t": 393.933,
+     "dur": 6.932,
+     "zh": "在视觉惯性里程计里，两帧图像之间有几十个惯性测量值。",
+     "en": "In visual-inertial odometry, dozens of IMU samples sit between two image frames."
+    },
+    {
+     "t": 401.714,
+     "dur": 4.133,
+     "zh": "优化器要反复调整这两帧的位姿。",
+     "en": "The optimiser moves the two poses again and again."
+    },
+    {
+     "t": 406.696,
+     "dur": 6.131,
+     "zh": "如果每次调整都要重新积分所有测量值，代价太大。",
+     "en": "Re-integrating every sample for each move would be far too costly."
+    },
+    {
+     "t": 413.676,
+     "dur": 8.18,
+     "zh": "预积分把两个关键帧之间的测量值先积成三个增量：转动、速度、位置。",
+     "en": "Preintegration folds the samples between two keyframes into three deltas: rotation, velocity, position."
+    },
+    {
+     "t": 422.704,
+     "dur": 6.708,
+     "zh": "这些增量不依赖两端的状态，所以位姿怎么变都不用重算。",
+     "en": "The deltas do not depend on the states at either end, so moving the poses costs nothing."
+    },
+    {
+     "t": 430.261,
+     "dur": 2.846,
+     "zh": "零偏估计变了怎么办？",
+     "en": "And when the bias estimate changes?"
+    },
+    {
+     "t": 433.956,
+     "dur": 5.175,
+     "zh": "用一阶雅可比修正增量，不用重新积分。",
+     "en": "A first-order Jacobian corrects them, without integrating again."
+    },
+    {
+     "t": 439.98,
+     "dur": 5.987,
+     "zh": "零偏差一度每秒，修正后的误差不到百分之五。",
+     "en": "With the bias off by a degree a second, the correction is good to within five percent."
+    }
+   ]
+  },
+  {
+   "id": "flight",
+   "chapter": "Ⅳ",
+   "chapter_zh": "应用",
+   "chapter_en": "APPLICATIONS",
+   "title_zh": "飞控的角度环",
+   "title_en": "THE RATE LOOP OF A FLIGHT CONTROLLER",
+   "start": 446.667,
+   "len": 73.333,
+   "bars": 22,
+   "lines": [
+    {
+     "t": 447.267,
+     "dur": 2.103,
+     "zh": "现在看飞控。",
+     "en": "Now to the flight controller."
+    },
+    {
+     "t": 450.088,
+     "dur": 7.066,
+     "zh": "外环根据位置误差算出期望姿态，内环负责把姿态调过去。",
+     "en": "The outer loop turns a position error into a desired attitude; an inner loop has to reach it."
+    },
+    {
+     "t": 457.872,
+     "dur": 5.633,
+     "zh": "最里面的一环是角速度环，它直接读陀螺仪。",
+     "en": "The innermost loop is the rate loop, and it reads the gyro directly."
+    },
+    {
+     "t": 464.223,
+     "dur": 5.881,
+     "zh": "它以最高的频率运行，是整架飞机稳定的基础。",
+     "en": "It runs at the highest rate, and everything else stands on it."
+    },
+    {
+     "t": 470.823,
+     "dur": 7.822,
+     "zh": "把陀螺仪的反馈切断，角速度环就瞎了，跟踪误差涨了几十倍。",
+     "en": "Cut the gyro's feedback, and the rate loop is blind: the tracking error grows tens of times over."
+    },
+    {
+     "t": 479.363,
+     "dur": 6.248,
+     "zh": "噪声大一点的陀螺仪还能用，每秒五十次采样也够。",
+     "en": "A noisier gyro still flies, and fifty samples a second are enough."
+    },
+    {
+     "t": 486.329,
+     "dur": 3.025,
+     "zh": "真正不能忍的是延迟。",
+     "en": "What it cannot stand is delay."
+    },
+    {
+     "t": 490.072,
+     "dur": 8.329,
+     "zh": "这个环的带宽大约每秒十三弧度，陀螺仪晚二十毫秒，几乎没影响。",
+     "en": "This loop is about thirteen radians a second wide. A gyro twenty milliseconds late barely matters."
+    },
+    {
+     "t": 499.12,
+     "dur": 7.281,
+     "zh": "晚四十毫秒，开始抖；晚六十毫秒，整架飞机振荡起来。",
+     "en": "Forty milliseconds late, it starts to hunt. Sixty, and the whole aircraft oscillates."
+    },
+    {
+     "t": 507.119,
+     "dur": 12.181,
+     "zh": "所以飞控要用串行外设接口，而不是老旧的两线总线，来读惯性测量单元，为的就是省下这几毫秒。",
+     "en": "That is why a flight controller reads its IMU over SPI and not I2C: to save those few milliseconds."
+    }
+   ]
+  },
+  {
+   "id": "lio",
+   "chapter": "Ⅳ",
+   "chapter_zh": "应用",
+   "chapter_en": "APPLICATIONS",
+   "title_zh": "激光惯性里程计",
+   "title_en": "LIDAR-INERTIAL ODOMETRY",
+   "start": 520.0,
+   "len": 103.333,
+   "bars": 31,
+   "lines": [
+    {
+     "t": 520.6,
+     "dur": 6.351,
+     "zh": "在激光惯性里程计里，惯性测量单元有两件事要做。",
+     "en": "In lidar-inertial odometry the IMU has two jobs."
+    },
+    {
+     "t": 527.628,
+     "dur": 6.259,
+     "zh": "激光雷达每秒转十圈，每圈之间有一百毫秒的空档。",
+     "en": "The lidar turns ten times a second, leaving a hundred milliseconds between sweeps."
+    },
+    {
+     "t": 534.565,
+     "dur": 7.2,
+     "zh": "配准点云需要一个足够近的起点，否则会收敛到错误的地方。",
+     "en": "Registering a sweep needs a starting guess close enough, or it converges to the wrong place."
+    },
+    {
+     "t": 542.442,
+     "dur": 3.355,
+     "zh": "第一件事，就是给出这个起点。",
+     "en": "The first job is that guess."
+    },
+    {
+     "t": 546.475,
+     "dur": 5.914,
+     "zh": "机器人慢走的时候，假设它没动也能配准成功。",
+     "en": "At walking pace, assuming the robot has not moved is good enough."
+    },
+    {
+     "t": 553.066,
+     "dur": 4.064,
+     "zh": "但跑起来，每圈之间它移动将近半米。",
+     "en": "But at a run it moves nearly half a metre between sweeps."
+    },
+    {
+     "t": 557.808,
+     "dur": 6.591,
+     "zh": "还假设它没动，初值就偏了两米，配准全部失败。",
+     "en": "Assume it stood still, and the guess is two metres off: every registration fails."
+    },
+    {
+     "t": 565.076,
+     "dur": 7.658,
+     "zh": "用惯性测量单元积分出一百毫秒内的位移，初值误差只有三十厘米。",
+     "en": "Integrate the IMU over those hundred milliseconds, and the guess is within thirty centimetres."
+    },
+    {
+     "t": 573.412,
+     "dur": 3.988,
+     "zh": "第二件事，是去掉点云的运动畸变。",
+     "en": "The second job is to undo the motion distortion of the sweep."
+    },
+    {
+     "t": 578.077,
+     "dur": 7.314,
+     "zh": "一圈扫描里，每个点是在不同的时刻、不同的位置测到的。",
+     "en": "Within one sweep, every point is measured at a different instant, from a different pose."
+    },
+    {
+     "t": 586.069,
+     "dur": 8.169,
+     "zh": "转弯的时候，这一百毫秒里机器人能转三十多度，点云被拧成一团。",
+     "en": "In a corner the robot turns more than thirty degrees in those hundred milliseconds, and the sweep is wrung out of shape."
+    },
+    {
+     "t": 594.915,
+     "dur": 8.398,
+     "zh": "用陀螺仪把每个点转回扫描开始时的姿态，配准残差降到原来的三分之一。",
+     "en": "Turn every point back to the pose at the start of the sweep, with the gyro, and the registration residual falls to a third."
+    },
+    {
+     "t": 603.991,
+     "dur": 10.528,
+     "zh": "有意思的是，只用陀螺仪就够了。平移的畸变远小于转动，而加速度计的积分反而不准。",
+     "en": "And the gyro alone is enough. The distortion from travel is far smaller than from turning, and the accelerometer's integral is the less accurate one anyway."
+    },
+    {
+     "t": 615.196,
+     "dur": 7.437,
+     "zh": "视觉惯性里程计也是同样的分工，只是观测换成了图像特征。",
+     "en": "Visual-inertial odometry splits the work the same way, with image features for the observations."
+    }
+   ]
+  },
+  {
+   "id": "finale",
+   "chapter": null,
+   "chapter_zh": null,
+   "chapter_en": null,
+   "title_zh": null,
+   "title_en": null,
+   "start": 623.333,
+   "len": 26.667,
+   "bars": 8,
+   "lines": [
+    {
+     "t": 623.933,
+     "dur": 7.338,
+     "zh": "回到开头。惯性测量单元测的不是位置，是转动和比力。",
+     "en": "Back to the beginning. An IMU does not measure position. It measures rotation and specific force."
+    },
+    {
+     "t": 631.774,
+     "dur": 4.564,
+     "zh": "它噪声大、有零偏，积分了就发散。",
+     "en": "It is noisy, biased, and diverges the moment you integrate it."
+    },
+    {
+     "t": 636.841,
+     "dur": 3.087,
+     "zh": "但它快，而且永远在线。",
+     "en": "But it is fast, and it never blinks."
+    },
+    {
+     "t": 640.431,
+     "dur": 8.869,
+     "zh": "所以每一种导航系统都做同一件事：让它来传播，让别的传感器来修正。",
+     "en": "So every navigation system does the same thing: let it propagate, and let something else correct."
+    }
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.6,
+   "dur": 6.271,
+   "zh": "无人机悬停在空中，没有卫星定位，也看不见地面。",
+   "en": "A drone hovers, with no GPS and no sight of the ground.",
+   "key": "open",
+   "scene": 0,
+   "idx": 0
+  },
+  {
+   "t": 8.101,
+   "dur": 6.137,
+   "zh": "它靠的是一颗指甲盖大小的芯片，惯性测量单元。",
+   "en": "What it has is a chip the size of a fingernail: the inertial measurement unit.",
+   "key": "open",
+   "scene": 0,
+   "idx": 1
+  },
+  {
+   "t": 15.467,
+   "dur": 6.439,
+   "zh": "屏幕上的每一条曲线，都是仿真出来的真实测量值。",
+   "en": "Every curve on screen is a simulated measurement, not a drawing.",
+   "key": "open",
+   "scene": 0,
+   "idx": 2
+  },
+  {
+   "t": 23.136,
+   "dur": 6.164,
+   "zh": "这一集，讲清楚它怎么测、怎么会错、又怎么被用起来。",
+   "en": "This episode is about how it measures, how it goes wrong, and how it is made useful.",
+   "key": "open",
+   "scene": 0,
+   "idx": 3
+  },
+  {
+   "t": 30.6,
+   "dur": 2.355,
+   "zh": "惯性测量单元。",
+   "en": "The inertial measurement unit.",
+   "key": "title",
+   "scene": 1,
+   "idx": 0
+  },
+  {
+   "t": 33.659,
+   "dur": 5.641,
+   "zh": "从科里奥利力，到飞控和视觉惯性里程计。",
+   "en": "From the Coriolis force to flight controllers and visual-inertial odometry.",
+   "key": "title",
+   "scene": 1,
+   "idx": 1
+  },
+  {
+   "t": 40.6,
+   "dur": 5.715,
+   "zh": "先说陀螺仪。它不测角度，测的是角速度。",
+   "en": "Start with the gyroscope. It does not measure angle; it measures angular rate.",
+   "key": "coriolis",
+   "scene": 2,
+   "idx": 0
+  },
+  {
+   "t": 47.181,
+   "dur": 4.913,
+   "zh": "想象一个质量块，被驱动着来回振动。",
+   "en": "Picture a proof mass, driven back and forth.",
+   "key": "coriolis",
+   "scene": 2,
+   "idx": 1
+  },
+  {
+   "t": 52.959,
+   "dur": 2.931,
+   "zh": "它自己感觉不到转动。",
+   "en": "On its own, it feels no rotation.",
+   "key": "coriolis",
+   "scene": 2,
+   "idx": 2
+  },
+  {
+   "t": 56.756,
+   "dur": 8.154,
+   "zh": "但当芯片绕垂直于振动方向的轴旋转，质量块的轨迹就被带动着偏转。",
+   "en": "But when the chip turns about an axis perpendicular to that motion, the mass is drawn off its line.",
+   "key": "coriolis",
+   "scene": 2,
+   "idx": 3
+  },
+  {
+   "t": 65.775,
+   "dur": 6.723,
+   "zh": "这就是科里奥利力，大小等于两倍角速度乘以振动速度。",
+   "en": "That is the Coriolis force: twice the angular rate, times the velocity of the mass.",
+   "key": "coriolis",
+   "scene": 2,
+   "idx": 4
+  },
+  {
+   "t": 73.364,
+   "dur": 5.929,
+   "zh": "振动速度是已知的，所以偏转量就正比于角速度。",
+   "en": "The velocity is known, so the deflection is proportional to the angular rate.",
+   "key": "coriolis",
+   "scene": 2,
+   "idx": 5
+  },
+  {
+   "t": 80.159,
+   "dur": 4.3,
+   "zh": "偏转多少，由电容极板间的距离读出来。",
+   "en": "How far it deflects is read from the gap between capacitor plates.",
+   "key": "coriolis",
+   "scene": 2,
+   "idx": 6
+  },
+  {
+   "t": 85.324,
+   "dur": 7.309,
+   "zh": "所以陀螺仪是一个不会磨损的转动传感器，每秒能输出几百次。",
+   "en": "So the gyroscope is a rotation sensor with nothing to wear out, reading out hundreds of times a second.",
+   "key": "coriolis",
+   "scene": 2,
+   "idx": 7
+  },
+  {
+   "t": 93.933,
+   "dur": 6.009,
+   "zh": "加速度计用的是同一套弹簧和质量块，但没有驱动。",
+   "en": "The accelerometer is the same spring and mass, with no drive.",
+   "key": "accel",
+   "scene": 3,
+   "idx": 0
+  },
+  {
+   "t": 100.624,
+   "dur": 6.161,
+   "zh": "有加速度，质量块就相对于框架移动，电容随之变化。",
+   "en": "Accelerate it, and the mass shifts against its frame; the capacitance changes.",
+   "key": "accel",
+   "scene": 3,
+   "idx": 1
+  },
+  {
+   "t": 107.467,
+   "dur": 4.256,
+   "zh": "但它测的不是加速度，是比力。",
+   "en": "But it does not measure acceleration. It measures specific force.",
+   "key": "accel",
+   "scene": 3,
+   "idx": 2
+  },
+  {
+   "t": 112.405,
+   "dur": 6.488,
+   "zh": "静止放在桌上，它读数是正的一个g，方向向上。",
+   "en": "Resting on a table, it reads plus one g, pointing up.",
+   "key": "accel",
+   "scene": 3,
+   "idx": 3
+  },
+  {
+   "t": 119.575,
+   "dur": 5.576,
+   "zh": "因为桌面在推它，是这份支撑力被测到了。",
+   "en": "The table is pushing up on it, and that is what it senses.",
+   "key": "accel",
+   "scene": 3,
+   "idx": 4
+  },
+  {
+   "t": 125.833,
+   "dur": 3.688,
+   "zh": "自由落体时，它反而读零。",
+   "en": "In free fall, it reads zero.",
+   "key": "accel",
+   "scene": 3,
+   "idx": 5
+  },
+  {
+   "t": 130.203,
+   "dur": 4.807,
+   "zh": "所以加速度计分不清重力和真正的加速度。",
+   "en": "So an accelerometer cannot tell gravity from real acceleration.",
+   "key": "accel",
+   "scene": 3,
+   "idx": 6
+  },
+  {
+   "t": 135.692,
+   "dur": 3.608,
+   "zh": "这个区别，后面会一直困扰我们。",
+   "en": "That ambiguity stays with us for the rest of the film.",
+   "key": "accel",
+   "scene": 3,
+   "idx": 7
+  },
+  {
+   "t": 140.6,
+   "dur": 3.282,
+   "zh": "真实的器件没有这么干净。",
+   "en": "A real part is not that clean.",
+   "key": "errors",
+   "scene": 4,
+   "idx": 0
+  },
+  {
+   "t": 145.198,
+   "dur": 6.003,
+   "zh": "静止不动，陀螺仪也读出一个非零的角速度，这是零偏。",
+   "en": "Standing still, the gyro still reads a rate: that is the bias.",
+   "key": "errors",
+   "scene": 4,
+   "idx": 1
+  },
+  {
+   "t": 152.516,
+   "dur": 3.883,
+   "zh": "芯片发热，零偏跟着温度慢慢变。",
+   "en": "As the die warms up, the bias wanders with it.",
+   "key": "errors",
+   "scene": 4,
+   "idx": 2
+  },
+  {
+   "t": 157.715,
+   "dur": 7.185,
+   "zh": "读数上还叠着白噪声，以及刻度因子和轴间失准带来的误差。",
+   "en": "White noise sits on top, along with scale-factor and axis-misalignment errors.",
+   "key": "errors",
+   "scene": 4,
+   "idx": 3
+  },
+  {
+   "t": 166.215,
+   "dur": 6.418,
+   "zh": "消费级和战术级的区别，主要就是这些量小多少。",
+   "en": "The difference between a consumer part and a tactical one is how small these are.",
+   "key": "errors",
+   "scene": 4,
+   "idx": 4
+  },
+  {
+   "t": 173.933,
+   "dur": 5.791,
+   "zh": "陀螺仪给的是角速度。想要姿态，就得对它积分。",
+   "en": "The gyro gives a rate. To get an attitude, you integrate it.",
+   "key": "drift",
+   "scene": 5,
+   "idx": 0
+  },
+  {
+   "t": 180.285,
+   "dur": 5.683,
+   "zh": "角速度乘以时间，累加起来，就是转过的角度。",
+   "en": "Rate times time, added up, is the angle turned through.",
+   "key": "drift",
+   "scene": 5,
+   "idx": 1
+  },
+  {
+   "t": 186.529,
+   "dur": 3.217,
+   "zh": "可零偏也会被一起积分。",
+   "en": "But the bias is integrated along with it.",
+   "key": "drift",
+   "scene": 5,
+   "idx": 2
+  },
+  {
+   "t": 190.307,
+   "dur": 6.233,
+   "zh": "姿态误差随时间线性增长，速度是零偏的大小。",
+   "en": "The attitude error grows linearly, at exactly the rate of the bias.",
+   "key": "drift",
+   "scene": 5,
+   "idx": 3
+  },
+  {
+   "t": 197.101,
+   "dur": 4.707,
+   "zh": "姿态一错，加速度计算出来的重力方向就错了。",
+   "en": "And once the attitude is wrong, the gravity it subtracts is wrong.",
+   "key": "drift",
+   "scene": 5,
+   "idx": 4
+  },
+  {
+   "t": 202.368,
+   "dur": 8.003,
+   "zh": "漏出来的重力被当成了水平加速度，积分成速度，再积分成位置。",
+   "en": "The leftover gravity looks like horizontal acceleration, which becomes velocity, then position.",
+   "key": "drift",
+   "scene": 5,
+   "idx": 5
+  },
+  {
+   "t": 210.932,
+   "dur": 4.234,
+   "zh": "所以位置误差随时间的三次方增长。",
+   "en": "So the position error grows with the cube of time.",
+   "key": "drift",
+   "scene": 5,
+   "idx": 6
+  },
+  {
+   "t": 215.727,
+   "dur": 4.774,
+   "zh": "消费级器件，二十秒漂出一百多米。",
+   "en": "A consumer part drifts more than a hundred metres in twenty seconds.",
+   "key": "drift",
+   "scene": 5,
+   "idx": 7
+  },
+  {
+   "t": 221.062,
+   "dur": 7.915,
+   "zh": "换成战术级，零偏小十几倍，结果只是慢一些，一样发散。",
+   "en": "A tactical part, with a bias a dozen times smaller, only drifts more slowly. It diverges just the same.",
+   "key": "drift",
+   "scene": 5,
+   "idx": 8
+  },
+  {
+   "t": 229.538,
+   "dur": 6.429,
+   "zh": "惯性导航从来不能单独使用，它必须被别的东西修正。",
+   "en": "Inertial navigation can never stand alone. Something else has to correct it.",
+   "key": "drift",
+   "scene": 5,
+   "idx": 9
+  },
+  {
+   "t": 237.267,
+   "dur": 5.691,
+   "zh": "最简单的修正，就在手边：加速度计能看见重力。",
+   "en": "The simplest correction is already there: the accelerometer can see gravity.",
+   "key": "fusion",
+   "scene": 6,
+   "idx": 0
+  },
+  {
+   "t": 243.481,
+   "dur": 5.11,
+   "zh": "它知道哪边是下，但分不清重力和振动。",
+   "en": "It knows which way is down, but it cannot tell gravity from vibration.",
+   "key": "fusion",
+   "scene": 6,
+   "idx": 1
+  },
+  {
+   "t": 249.115,
+   "dur": 7.109,
+   "zh": "把传感器拿在手里晃动，加速度计的读数被甩开十几度。",
+   "en": "Shake the sensor by hand, and its reading of the tilt is thrown off by more than ten degrees.",
+   "key": "fusion",
+   "scene": 6,
+   "idx": 2
+  },
+  {
+   "t": 256.747,
+   "dur": 4.299,
+   "zh": "陀螺仪不受振动影响，但会漂。",
+   "en": "The gyro is unmoved by the vibration, but it drifts.",
+   "key": "fusion",
+   "scene": 6,
+   "idx": 3
+  },
+  {
+   "t": 261.57,
+   "dur": 5.883,
+   "zh": "互补滤波器让陀螺仪管高频，加速度计管低频。",
+   "en": "A complementary filter gives the high frequencies to the gyro and the low ones to the accelerometer.",
+   "key": "fusion",
+   "scene": 6,
+   "idx": 4
+  },
+  {
+   "t": 267.976,
+   "dur": 2.948,
+   "zh": "误差被压到半度以内。",
+   "en": "The error drops to under half a degree.",
+   "key": "fusion",
+   "scene": 6,
+   "idx": 5
+  },
+  {
+   "t": 271.448,
+   "dur": 7.907,
+   "zh": "马霍尼滤波器用同一个思路，但写成四元数，更适合任意姿态。",
+   "en": "Mahony's filter does the same, written in quaternions, so it works at any attitude.",
+   "key": "fusion",
+   "scene": 6,
+   "idx": 6
+  },
+  {
+   "t": 279.878,
+   "dur": 3.532,
+   "zh": "但它只能修正横滚和俯仰。",
+   "en": "But it can only correct roll and pitch.",
+   "key": "fusion",
+   "scene": 6,
+   "idx": 7
+  },
+  {
+   "t": 283.934,
+   "dur": 5.366,
+   "zh": "偏航，重力是看不见的，只能靠陀螺仪积分。",
+   "en": "Yaw is invisible to gravity; for that, only the gyro's integral will do.",
+   "key": "fusion",
+   "scene": 6,
+   "idx": 8
+  },
+  {
+   "t": 290.6,
+   "dur": 9.437,
+   "zh": "互补滤波器只能定姿态。要同时估计位置、速度和零偏，需要卡尔曼滤波。",
+   "en": "The complementary filter only finds an attitude. To estimate position, velocity and bias together takes a Kalman filter.",
+   "key": "eskf",
+   "scene": 7,
+   "idx": 0
+  },
+  {
+   "t": 300.852,
+   "dur": 4.823,
+   "zh": "惯性测量单元以两百赫兹推进一个名义状态。",
+   "en": "The IMU propagates a nominal state at two hundred hertz.",
+   "key": "eskf",
+   "scene": 7,
+   "idx": 1
+  },
+  {
+   "t": 306.489,
+   "dur": 7.176,
+   "zh": "滤波器估计的不是状态本身，而是它与真值之间小小的误差。",
+   "en": "What the filter estimates is not the state, but the small error between it and the truth.",
+   "key": "eskf",
+   "scene": 7,
+   "idx": 2
+  },
+  {
+   "t": 314.48,
+   "dur": 5.884,
+   "zh": "这个误差足够小，所以线性模型对它是成立的。",
+   "en": "That error stays small, so a linear model holds for it.",
+   "key": "eskf",
+   "scene": 7,
+   "idx": 3
+  },
+  {
+   "t": 321.179,
+   "dur": 8.085,
+   "zh": "每当有外部观测进来，就用它修正误差，再把误差注回名义状态。",
+   "en": "Whenever an outside measurement arrives, it corrects the error, and the error is injected back into the state.",
+   "key": "eskf",
+   "scene": 7,
+   "idx": 4
+  },
+  {
+   "t": 330.078,
+   "dur": 4.3,
+   "zh": "没有观测，纯积分二十秒漂出近六十米。",
+   "en": "With no measurement, the integration alone drifts nearly sixty metres in twenty seconds.",
+   "key": "eskf",
+   "scene": 7,
+   "idx": 5
+  },
+  {
+   "t": 335.193,
+   "dur": 5.301,
+   "zh": "每秒两次位置修正，误差压到零点三米。",
+   "en": "Two position fixes a second bring that to a third of a metre.",
+   "key": "eskf",
+   "scene": 7,
+   "idx": 6
+  },
+  {
+   "t": 341.309,
+   "dur": 5.726,
+   "zh": "每秒十次，二十厘米；每秒五十次，十厘米。",
+   "en": "Ten a second: twenty centimetres. Fifty: ten.",
+   "key": "eskf",
+   "scene": 7,
+   "idx": 7
+  },
+  {
+   "t": 347.849,
+   "dur": 4.784,
+   "zh": "滤波器还会自己估计出从未告诉它的零偏。",
+   "en": "And it finds the gyro bias it was never told.",
+   "key": "eskf",
+   "scene": 7,
+   "idx": 8
+  },
+  {
+   "t": 353.933,
+   "dur": 3.046,
+   "zh": "但位置观测有一个盲区。",
+   "en": "But a position fix has a blind spot.",
+   "key": "observability",
+   "scene": 8,
+   "idx": 0
+  },
+  {
+   "t": 357.529,
+   "dur": 6.628,
+   "zh": "它看不见偏航。无人机原地转一圈，位置没有变化。",
+   "en": "It cannot see yaw. Turn the drone in place, and its position does not change.",
+   "key": "observability",
+   "scene": 8,
+   "idx": 1
+  },
+  {
+   "t": 364.706,
+   "dur": 5.384,
+   "zh": "只用位置修正，偏航误差几乎不受约束。",
+   "en": "Corrected by position alone, the yaw error is barely held.",
+   "key": "observability",
+   "scene": 8,
+   "idx": 2
+  },
+  {
+   "t": 370.639,
+   "dur": 7.884,
+   "zh": "加上视觉给出的姿态，哪怕只有一度的精度，偏航就被锁住了。",
+   "en": "Add an attitude from the camera, even one good to a degree, and yaw is pinned.",
+   "key": "observability",
+   "scene": 8,
+   "idx": 3
+  },
+  {
+   "t": 379.072,
+   "dur": 6.623,
+   "zh": "位置和姿态一起修正，末端姿态误差降到百分之几度。",
+   "en": "With position and attitude together, the attitude error at the end is a few hundredths of a degree.",
+   "key": "observability",
+   "scene": 8,
+   "idx": 4
+  },
+  {
+   "t": 386.244,
+   "dur": 6.389,
+   "zh": "这就是视觉惯性里程计必须融合两种传感器的根本原因。",
+   "en": "This is the fundamental reason a visual-inertial odometry has to fuse both.",
+   "key": "observability",
+   "scene": 8,
+   "idx": 5
+  },
+  {
+   "t": 393.933,
+   "dur": 6.932,
+   "zh": "在视觉惯性里程计里，两帧图像之间有几十个惯性测量值。",
+   "en": "In visual-inertial odometry, dozens of IMU samples sit between two image frames.",
+   "key": "preint",
+   "scene": 9,
+   "idx": 0
+  },
+  {
+   "t": 401.714,
+   "dur": 4.133,
+   "zh": "优化器要反复调整这两帧的位姿。",
+   "en": "The optimiser moves the two poses again and again.",
+   "key": "preint",
+   "scene": 9,
+   "idx": 1
+  },
+  {
+   "t": 406.696,
+   "dur": 6.131,
+   "zh": "如果每次调整都要重新积分所有测量值，代价太大。",
+   "en": "Re-integrating every sample for each move would be far too costly.",
+   "key": "preint",
+   "scene": 9,
+   "idx": 2
+  },
+  {
+   "t": 413.676,
+   "dur": 8.18,
+   "zh": "预积分把两个关键帧之间的测量值先积成三个增量：转动、速度、位置。",
+   "en": "Preintegration folds the samples between two keyframes into three deltas: rotation, velocity, position.",
+   "key": "preint",
+   "scene": 9,
+   "idx": 3
+  },
+  {
+   "t": 422.704,
+   "dur": 6.708,
+   "zh": "这些增量不依赖两端的状态，所以位姿怎么变都不用重算。",
+   "en": "The deltas do not depend on the states at either end, so moving the poses costs nothing.",
+   "key": "preint",
+   "scene": 9,
+   "idx": 4
+  },
+  {
+   "t": 430.261,
+   "dur": 2.846,
+   "zh": "零偏估计变了怎么办？",
+   "en": "And when the bias estimate changes?",
+   "key": "preint",
+   "scene": 9,
+   "idx": 5
+  },
+  {
+   "t": 433.956,
+   "dur": 5.175,
+   "zh": "用一阶雅可比修正增量，不用重新积分。",
+   "en": "A first-order Jacobian corrects them, without integrating again.",
+   "key": "preint",
+   "scene": 9,
+   "idx": 6
+  },
+  {
+   "t": 439.98,
+   "dur": 5.987,
+   "zh": "零偏差一度每秒，修正后的误差不到百分之五。",
+   "en": "With the bias off by a degree a second, the correction is good to within five percent.",
+   "key": "preint",
+   "scene": 9,
+   "idx": 7
+  },
+  {
+   "t": 447.267,
+   "dur": 2.103,
+   "zh": "现在看飞控。",
+   "en": "Now to the flight controller.",
+   "key": "flight",
+   "scene": 10,
+   "idx": 0
+  },
+  {
+   "t": 450.088,
+   "dur": 7.066,
+   "zh": "外环根据位置误差算出期望姿态，内环负责把姿态调过去。",
+   "en": "The outer loop turns a position error into a desired attitude; an inner loop has to reach it.",
+   "key": "flight",
+   "scene": 10,
+   "idx": 1
+  },
+  {
+   "t": 457.872,
+   "dur": 5.633,
+   "zh": "最里面的一环是角速度环，它直接读陀螺仪。",
+   "en": "The innermost loop is the rate loop, and it reads the gyro directly.",
+   "key": "flight",
+   "scene": 10,
+   "idx": 2
+  },
+  {
+   "t": 464.223,
+   "dur": 5.881,
+   "zh": "它以最高的频率运行，是整架飞机稳定的基础。",
+   "en": "It runs at the highest rate, and everything else stands on it.",
+   "key": "flight",
+   "scene": 10,
+   "idx": 3
+  },
+  {
+   "t": 470.823,
+   "dur": 7.822,
+   "zh": "把陀螺仪的反馈切断，角速度环就瞎了，跟踪误差涨了几十倍。",
+   "en": "Cut the gyro's feedback, and the rate loop is blind: the tracking error grows tens of times over.",
+   "key": "flight",
+   "scene": 10,
+   "idx": 4
+  },
+  {
+   "t": 479.363,
+   "dur": 6.248,
+   "zh": "噪声大一点的陀螺仪还能用，每秒五十次采样也够。",
+   "en": "A noisier gyro still flies, and fifty samples a second are enough.",
+   "key": "flight",
+   "scene": 10,
+   "idx": 5
+  },
+  {
+   "t": 486.329,
+   "dur": 3.025,
+   "zh": "真正不能忍的是延迟。",
+   "en": "What it cannot stand is delay.",
+   "key": "flight",
+   "scene": 10,
+   "idx": 6
+  },
+  {
+   "t": 490.072,
+   "dur": 8.329,
+   "zh": "这个环的带宽大约每秒十三弧度，陀螺仪晚二十毫秒，几乎没影响。",
+   "en": "This loop is about thirteen radians a second wide. A gyro twenty milliseconds late barely matters.",
+   "key": "flight",
+   "scene": 10,
+   "idx": 7
+  },
+  {
+   "t": 499.12,
+   "dur": 7.281,
+   "zh": "晚四十毫秒，开始抖；晚六十毫秒，整架飞机振荡起来。",
+   "en": "Forty milliseconds late, it starts to hunt. Sixty, and the whole aircraft oscillates.",
+   "key": "flight",
+   "scene": 10,
+   "idx": 8
+  },
+  {
+   "t": 507.119,
+   "dur": 12.181,
+   "zh": "所以飞控要用串行外设接口，而不是老旧的两线总线，来读惯性测量单元，为的就是省下这几毫秒。",
+   "en": "That is why a flight controller reads its IMU over SPI and not I2C: to save those few milliseconds.",
+   "key": "flight",
+   "scene": 10,
+   "idx": 9
+  },
+  {
+   "t": 520.6,
+   "dur": 6.351,
+   "zh": "在激光惯性里程计里，惯性测量单元有两件事要做。",
+   "en": "In lidar-inertial odometry the IMU has two jobs.",
+   "key": "lio",
+   "scene": 11,
+   "idx": 0
+  },
+  {
+   "t": 527.628,
+   "dur": 6.259,
+   "zh": "激光雷达每秒转十圈，每圈之间有一百毫秒的空档。",
+   "en": "The lidar turns ten times a second, leaving a hundred milliseconds between sweeps.",
+   "key": "lio",
+   "scene": 11,
+   "idx": 1
+  },
+  {
+   "t": 534.565,
+   "dur": 7.2,
+   "zh": "配准点云需要一个足够近的起点，否则会收敛到错误的地方。",
+   "en": "Registering a sweep needs a starting guess close enough, or it converges to the wrong place.",
+   "key": "lio",
+   "scene": 11,
+   "idx": 2
+  },
+  {
+   "t": 542.442,
+   "dur": 3.355,
+   "zh": "第一件事，就是给出这个起点。",
+   "en": "The first job is that guess.",
+   "key": "lio",
+   "scene": 11,
+   "idx": 3
+  },
+  {
+   "t": 546.475,
+   "dur": 5.914,
+   "zh": "机器人慢走的时候，假设它没动也能配准成功。",
+   "en": "At walking pace, assuming the robot has not moved is good enough.",
+   "key": "lio",
+   "scene": 11,
+   "idx": 4
+  },
+  {
+   "t": 553.066,
+   "dur": 4.064,
+   "zh": "但跑起来，每圈之间它移动将近半米。",
+   "en": "But at a run it moves nearly half a metre between sweeps.",
+   "key": "lio",
+   "scene": 11,
+   "idx": 5
+  },
+  {
+   "t": 557.808,
+   "dur": 6.591,
+   "zh": "还假设它没动，初值就偏了两米，配准全部失败。",
+   "en": "Assume it stood still, and the guess is two metres off: every registration fails.",
+   "key": "lio",
+   "scene": 11,
+   "idx": 6
+  },
+  {
+   "t": 565.076,
+   "dur": 7.658,
+   "zh": "用惯性测量单元积分出一百毫秒内的位移，初值误差只有三十厘米。",
+   "en": "Integrate the IMU over those hundred milliseconds, and the guess is within thirty centimetres.",
+   "key": "lio",
+   "scene": 11,
+   "idx": 7
+  },
+  {
+   "t": 573.412,
+   "dur": 3.988,
+   "zh": "第二件事，是去掉点云的运动畸变。",
+   "en": "The second job is to undo the motion distortion of the sweep.",
+   "key": "lio",
+   "scene": 11,
+   "idx": 8
+  },
+  {
+   "t": 578.077,
+   "dur": 7.314,
+   "zh": "一圈扫描里，每个点是在不同的时刻、不同的位置测到的。",
+   "en": "Within one sweep, every point is measured at a different instant, from a different pose.",
+   "key": "lio",
+   "scene": 11,
+   "idx": 9
+  },
+  {
+   "t": 586.069,
+   "dur": 8.169,
+   "zh": "转弯的时候，这一百毫秒里机器人能转三十多度，点云被拧成一团。",
+   "en": "In a corner the robot turns more than thirty degrees in those hundred milliseconds, and the sweep is wrung out of shape.",
+   "key": "lio",
+   "scene": 11,
+   "idx": 10
+  },
+  {
+   "t": 594.915,
+   "dur": 8.398,
+   "zh": "用陀螺仪把每个点转回扫描开始时的姿态，配准残差降到原来的三分之一。",
+   "en": "Turn every point back to the pose at the start of the sweep, with the gyro, and the registration residual falls to a third.",
+   "key": "lio",
+   "scene": 11,
+   "idx": 11
+  },
+  {
+   "t": 603.991,
+   "dur": 10.528,
+   "zh": "有意思的是，只用陀螺仪就够了。平移的畸变远小于转动，而加速度计的积分反而不准。",
+   "en": "And the gyro alone is enough. The distortion from travel is far smaller than from turning, and the accelerometer's integral is the less accurate one anyway.",
+   "key": "lio",
+   "scene": 11,
+   "idx": 12
+  },
+  {
+   "t": 615.196,
+   "dur": 7.437,
+   "zh": "视觉惯性里程计也是同样的分工，只是观测换成了图像特征。",
+   "en": "Visual-inertial odometry splits the work the same way, with image features for the observations.",
+   "key": "lio",
+   "scene": 11,
+   "idx": 13
+  },
+  {
+   "t": 623.933,
+   "dur": 7.338,
+   "zh": "回到开头。惯性测量单元测的不是位置，是转动和比力。",
+   "en": "Back to the beginning. An IMU does not measure position. It measures rotation and specific force.",
+   "key": "finale",
+   "scene": 12,
+   "idx": 0
+  },
+  {
+   "t": 631.774,
+   "dur": 4.564,
+   "zh": "它噪声大、有零偏，积分了就发散。",
+   "en": "It is noisy, biased, and diverges the moment you integrate it.",
+   "key": "finale",
+   "scene": 12,
+   "idx": 1
+  },
+  {
+   "t": 636.841,
+   "dur": 3.087,
+   "zh": "但它快，而且永远在线。",
+   "en": "But it is fast, and it never blinks.",
+   "key": "finale",
+   "scene": 12,
+   "idx": 2
+  },
+  {
+   "t": 640.431,
+   "dur": 8.869,
+   "zh": "所以每一种导航系统都做同一件事：让它来传播，让别的传感器来修正。",
+   "en": "So every navigation system does the same thing: let it propagate, and let something else correct.",
+   "key": "finale",
+   "scene": 12,
+   "idx": 3
+  }
+ ]
+}

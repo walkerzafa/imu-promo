@@ -1,0 +1,25 @@
+# the film itself: in Git LFS, so it is tracked and must NOT be ignored
+!惯性测量单元.mp4
+!惯性测量单元_1080p.mp4
+
+# audio: reproducible from script.json + the local voice, and large
+*.wav
+*.m4a
+music.mp3
+.narr/
+
+# previews and checks: built on demand
+preview_*.html
+shots/
+cmp_*.html
+
+# the voice: 300 MB of models and a wheel, fetched by tts/common.py
+tts/libs/
+tts/models/
+tts/wavs/
+voice_samples/
+
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
